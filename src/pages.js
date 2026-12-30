@@ -1,3 +1,5 @@
+import { MIN_PASSWORD } from './access.js';
+
 const esc = (s) => String(s).replace(/[&<>"']/g, (c) => `&#${c.charCodeAt(0)};`);
 
 const STYLE = `
@@ -30,10 +32,51 @@ h3{margin:0 0 4px;font-size:18px;line-height:1.35}
 .acts{margin-top:auto;display:flex;flex-wrap:wrap;align-items:center;gap:4px 16px}
 .run{display:inline-flex;align-items:center;min-height:44px;padding:0 20px;border-radius:8px;background:var(--go);color:var(--on-go);font-weight:600;text-decoration:none}
 .link{display:inline-flex;align-items:center;min-height:44px;color:var(--ink);font-size:15px}
+footer{background:var(--band);color:var(--on-band);padding-block:20px}
+footer p{margin-block:0}
+.top{display:flex;justify-content:space-between;align-items:center;gap:16px}
+.quiet{background:none;border:0;padding:10px 0;min-height:44px;cursor:pointer;color:inherit;text-decoration:underline;text-underline-offset:3px;flex:none;display:inline-flex;align-items:center}
+.door{min-height:100vh;min-height:100dvh;display:grid;place-items:center;background:var(--band);color:var(--on-band);padding:16px}
+.door form,.door section{width:min(100%,400px)}
+label{display:block;margin:16px 0 6px;font-weight:600}
+.go{min-height:48px;padding:0 24px;border:0;border-radius:8px;background:var(--go);color:var(--on-go);font-weight:600;cursor:pointer}
+.door .go{width:100%;margin-top:16px}
+.adder{display:flex;flex-wrap:wrap;gap:10px;max-width:760px}
+.adder input{flex:1 1 280px;width:auto}
+.say{margin:14px 0 0;font-weight:600}
+.own{border:1px solid var(--line);border-radius:12px;background:var(--panel);padding:14px 18px;margin-bottom:12px}
+.own .addr{margin:0;color:var(--soft);font-size:14px}
+.own input,.own select{width:100%;min-height:44px;padding:0 12px;border:1px solid var(--line);border-radius:8px;background:var(--bg);color:var(--ink);font:inherit}
+.own summary{min-height:44px;display:flex;align-items:center;cursor:pointer;text-decoration:underline;text-underline-offset:3px;width:fit-content}
+.own form{max-width:560px}
+.own .go{margin-top:16px}
+.own .quiet{margin-top:4px}
 .none{padding:48px 0;color:var(--soft)}
 `;
 
 const page = (nonce, title, body) => `<!doctype html><html lang="ko"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>${title}</title><link rel="icon" href="data:,"><style nonce="${nonce}">${STYLE}</style></head><body>${body}</body></html>`;
+
+const door = (nonce, title, body) => page(nonce, title, `<div class="door">${body}</div>`);
+const alert = (text) => (text ? `<p class="say" role="alert">${esc(text)}</p>` : '');
+const back = '<a class="quiet" href="/">포털로 돌아가기</a>';
+
+export const loginPage = (nonce, error) => door(nonce, '관리자 로그인', `<form method="post" action="/login"><h1>관리자 로그인</h1><label for="password">비밀번호</label><input id="password" name="password" type="password" autocomplete="current-password" required autofocus>${alert(error)}<button class="go">로그인</button>${back}</form>`);
+
+export const closedPage = (nonce) => door(nonce, '설정 필요', `<section><h1>비밀번호를 먼저 정해 주세요</h1><p>받으신 설정 링크를 열면 비밀번호를 정할 수 있습니다.</p>${back}</section>`);
+
+export const expiredPage = (nonce) => door(nonce, '쓸 수 없는 링크', `<section><h1>쓸 수 없는 링크입니다</h1><p>이미 사용했거나 기한이 지났습니다. 새 설정 링크가 필요합니다.</p>${back}</section>`);
+
+export const setupPage = (nonce, token, error) => door(nonce, '비밀번호 정하기', `<form method="post" action="/setup"><h1>비밀번호 정하기</h1><p>포털에 앱을 추가할 때 쓸 비밀번호입니다. ${MIN_PASSWORD}자 이상으로 정해 주세요.</p><input type="hidden" name="token" value="${esc(token)}"><input type="text" name="username" value="portal" autocomplete="username" hidden><label for="password">새 비밀번호</label><input id="password" name="password" type="password" autocomplete="new-password" minlength="${MIN_PASSWORD}" maxlength="200" required autofocus><label for="again">한 번 더</label><input id="again" name="again" type="password" autocomplete="new-password" minlength="${MIN_PASSWORD}" maxlength="200" required>${alert(error)}<button class="go">저장하고 로그인</button></form>`);
+
+export function adminPage(nonce, own, groups, { message = '', url = '', askName = false, open = '' } = {}) {
+  const field = (a, key, label, max) => `<label for="${key}-${a.id}">${label}</label><input id="${key}-${a.id}" name="${key}" value="${esc(a[key] ?? '')}" maxlength="${max}"${key === 'name' ? ' required' : ''}>`;
+  const items = own.map((a) => `<article class="own"><h3>${esc(a.name)}</h3><p class="addr">${esc(a.url)}</p><details${a.id === open ? ' open' : ''}><summary>고치기</summary><form method="post" action="/admin/edit"><input type="hidden" name="id" value="${a.id}">${field(a, 'name', '이름', 60)}${field(a, 'desc', '설명', 140)}${field(a, 'needs', '필요한 것 (예: 로그인)', 60)}<label for="group-${a.id}">묶음</label><select id="group-${a.id}" name="group">${groups.map((g) => `<option${g === a.group ? ' selected' : ''}>${esc(g)}</option>`).join('')}</select><button class="go">저장</button></form></details><form class="del" method="post" action="/admin/remove"><input type="hidden" name="id" value="${a.id}"><button class="quiet" aria-label="${esc(a.name)} 삭제">삭제</button></form></article>`).join('');
+  return page(nonce, '앱 추가', `<header><div class="in"><div class="top"><h1>앱 추가</h1><form method="post" action="/logout"><button class="quiet">로그아웃</button></form></div>
+<form method="post" action="/admin/add"><label for="url">웹주소</label><div class="adder"><input id="url" name="url" value="${esc(url)}" placeholder="https://" inputmode="url" autocapitalize="none" autocomplete="off" maxlength="1000" required${askName ? '' : ' autofocus'}>${askName ? '<input name="name" aria-label="앱 이름" placeholder="앱 이름" maxlength="60" required autofocus>' : ''}<button class="go">추가</button></div></form>${message ? `<p class="say" role="status">${esc(message)}</p>` : ''}
+<p>이름과 설명은 자동으로 읽어 옵니다. 추가하면 누구나 포털에서 이 주소를 볼 수 있습니다.</p>${back}</div></header>
+<main class="in"><h2>추가한 앱<span>${own.length}</span></h2>${items || '<p class="none">아직 추가한 앱이 없습니다. 위에 웹주소를 넣어 보세요.</p>'}</main>
+<script nonce="${nonce}">for(const f of document.querySelectorAll('.del'))f.addEventListener('submit',e=>{if(!confirm('포털에서 이 앱을 뺄까요?'))e.preventDefault()})</script>`);
+}
 
 const COVERS = ['#9ed8f5', '#ffd0a8', '#bfe3cf', '#f6e08f', '#d3d9f7', '#f5c6cf'];
 
@@ -47,16 +90,18 @@ function card(app, color, hasShot) {
   return `<article class="card" data-text="${esc(text)}">${picture}<div class="body"><h3>${esc(app.name)}</h3><p>${esc(app.desc)}</p>${app.needs ? `<p class="needs"><b>필요:</b> ${esc(app.needs)}</p>` : ''}${app.note ? `<p class="needs"><b>${esc(app.note)}</b></p>` : ''}<div class="acts"><a class="run" href="${esc(app.url)}" target="_blank" rel="noopener noreferrer" aria-label="${esc(`${app.name} ${action}`)}">${esc(action)}</a>${links}</div></div></article>`;
 }
 
-export function portalPage(nonce, apps, groups, shots) {
+export function portalPage(nonce, apps, allGroups, shots, admin = false) {
+  const groups = allGroups.filter((g) => apps.some((a) => a.group === g));
   const sections = groups.map((group, i) => {
     const own = apps.filter((a) => a.group === group);
     return own.length ? `<section data-group="${esc(group)}"><h2>${esc(group)}<span>${own.length}</span></h2><div class="grid">${own.map((a) => card(a, i % COVERS.length, Object.hasOwn(shots, a.id))).join('')}</div></section>` : '';
   }).join('');
   const tabs = ['전체', ...groups].map((g, i) => `<button type="button" data-tab="${i ? esc(g) : ''}" aria-pressed="${!i}">${esc(g)}</button>`).join('');
-  return page(nonce, '앱 포털', `<style nonce="${nonce}">${COVERS.map((c, i) => `.c${i}{--c:${c}}`).join('')}</style>
-<header><div class="in"><h1>앱 포털</h1>
+  return page(nonce, 'AI 기반 프로그램 포털', `<style nonce="${nonce}">${COVERS.map((c, i) => `.c${i}{--c:${c}}`).join('')}</style>
+<header><div class="in"><div class="top"><h1>AI 기반 프로그램 포털</h1><a class="quiet" href="/admin">${admin ? '앱 추가' : '관리자 로그인'}</a></div>
 <input class="find" id="find" type="search" placeholder="앱 ${apps.length}개에서 찾기" aria-label="앱 찾기" autocomplete="off"><div class="tabs" role="group" aria-label="묶음">${tabs}</div></div></header>
 <main class="in">${sections}<p class="none" id="none" role="status" hidden>맞는 앱이 없습니다. 다른 말로 찾거나 ‘전체’를 눌러 보세요.</p></main>
+<footer><p class="in">Designed by H. Choi, Keimyung Univ.</p></footer>
 <script nonce="${nonce}">{
 const find=document.getElementById('find'),tabs=[...document.querySelectorAll('[data-tab]')];let tab='';
 const show=()=>{const words=find.value.toLowerCase().split(/\\s+/).filter(Boolean);let any=false;

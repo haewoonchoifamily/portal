@@ -3,8 +3,14 @@
   "name": "app-portal",
   "main": "src/index.js",
   "compatibility_date": "2026-12-17",
+  // 같은 계정의 다른 workers.dev 앱에서도 제목을 읽을 수 있게 한다.
+  "compatibility_flags": ["global_fetch_strictly_public"],
   // 화면 그림을 Worker 안에 함께 넣는다.
   "rules": [{ "type": "Data", "globs": ["**/*.jpg"], "fallthrough": false }],
+  // 관리 화면에서 추가한 앱과 비밀번호 해시를 보관한다.
+  "durable_objects": { "bindings": [{ "name": "STORE", "class_name": "Store" }] },
+  "migrations": [{ "tag": "v1", "new_sqlite_classes": ["Store"] }],
+  "ratelimits": [{ "name": "LOGIN_LIMIT", "namespace_id": "3302", "simple": { "limit": 10, "period": 60 } }],
   "workers_dev": true,
   "preview_urls": false
 }

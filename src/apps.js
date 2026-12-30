@@ -11,6 +11,8 @@ const pages = (name) => `https://haewoonchoifamily.github.io/${name}/`;
 const claude = (id) => `https://claude.ai/artifact/${id}`;
 const repo = (name) => `https://github.com/haewoonchoifamily/${name}`;
 
+/** 관리 화면에서 웹주소로 추가한 앱이 처음 들어가는 묶음 */
+export const NEW_GROUP = '새로 추가한 앱';
 export const GROUPS = ['설계·공학', '학교·행사', '교육·도구', '게임·취미', '설치해서 쓰는 앱'];
 
 export const APPS = [
