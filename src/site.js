@@ -34,8 +34,10 @@ export function readHtml(source, address) {
     const key = (attr('name') ?? attr('property'))?.toLowerCase();
     if (key) meta[key] ??= attr('content') ?? '';
   }
-  const title = html.match(/<title\b[^>]*>([\s\S]*?)<\/title>/i)?.[1];
   const url = new URL(address);
+  // claude.ai는 어느 페이지든 같은 제목을 준다. 이름은 사람이 적는다.
+  if (url.hostname === 'claude.ai') return { name: '', desc: '' };
+  const title = html.match(/<title\b[^>]*>([\s\S]*?)<\/title>/i)?.[1];
   if (url.hostname === 'github.com') {
     const [, , repo] = url.pathname.split('/');
     const about = decode(meta['og:description'] ?? '');

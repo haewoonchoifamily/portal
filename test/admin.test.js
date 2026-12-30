@@ -33,6 +33,7 @@ test('이름과 설명 읽기', async () => {
   assert.deepEqual(readHtml('<!-- <title>x</title> --><script>"<title>y</title>"</script><title>\n A &amp; B&#39;s </title><meta content="a > b" name="description">', 'https://a.kr/'), { name: "A & B's", desc: 'a > b' });
   assert.deepEqual(readHtml('<meta property=og:title content="제목">', 'https://a.kr/'), { name: '제목', desc: '' });
   assert.equal(readHtml('<title>GitHub - me/tool: 도구</title><meta property="og:description" content="좋은 도구. Contribute to me/tool development by creating an account on GitHub.">', 'https://github.com/me/tool').name, 'tool');
+  assert.deepEqual(readHtml('<title>Claude Artifact</title><meta name=description content=x>', 'https://claude.ai/artifact/a'), { name: '', desc: '' });
   assert.equal([...readHtml(`<title>${'가'.repeat(99)}</title>`, 'https://a.kr/').name].length, 60);
   const euckr = Uint8Array.from([...'<meta charset=euc-kr><title>'].map((c) => c.charCodeAt(0)).concat([0xb0, 0xa1], [...'</title>'].map((c) => c.charCodeAt(0))));
   assert.equal((await readSite('https://a.kr/', async () => new Response(euckr, { headers: { 'Content-Type': 'text/html' } }))).name, '가');
