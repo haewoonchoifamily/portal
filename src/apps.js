@@ -3,6 +3,7 @@
 //   id     영문 이름. shots.js에 같은 이름의 그림이 있으면 카드에 보인다.
 //   group  아래 GROUPS 중 하나
 //   needs  쓰기 전에 필요한 것 (없으면 생략)
+//   note   필요한 것 대신 보여 줄 안내 (없으면 생략)
 //   action 버튼 글자 (생략하면 '실행')
 //   more   함께 보여 줄 다른 주소 [[글자, 주소], ...]
 const cf = (name) => `https://${name}.session-rsvp.workers.dev/`;
@@ -13,6 +14,7 @@ const repo = (name) => `https://github.com/haewoonchoifamily/${name}`;
 export const GROUPS = ['설계·공학', '학교·행사', '교육·도구', '게임·취미', '설치해서 쓰는 앱'];
 
 export const APPS = [
+  { id: 'chat-3d-modeler', name: '대화형 3D 모델러', group: '설계·공학', desc: '말이나 도면으로 3차원 모델을 만들고 STL, GLB, 2D 도면으로 저장합니다.', note: '주인만 사용 가능', url: claude('BeeR8i5t4MceqeZfzYA7o8'), more: [['코드', repo('3d_modeling')]] },
   { id: 'malro-cad', name: '말로 CAD', group: '설계·공학', desc: '설명한 대로 치수가 들어간 2D 도면을 그립니다. DXF, DWG, PDF도 엽니다.', needs: 'Anthropic API 키', url: cf('malro-cad'), more: [['claude.ai 버전', claude('UbU1vtxRtp12hd7FMq8kV5')]] },
   { id: 'hydraulics', name: '유공압 가상 실습실', group: '설계·공학', desc: '유압, 공압, 전기 회로를 조립하고 돌려 봅니다. 한국어, 영어, 우즈베크어를 지원합니다.', url: pages('hydraulics'), more: [['코드', repo('hydraulics')]] },
 

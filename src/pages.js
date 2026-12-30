@@ -42,9 +42,9 @@ function card(app, color, hasShot) {
   const picture = hasShot
     ? `<img class="shot" src="/shots/${app.id}.jpg" alt="" width="640" height="400" loading="lazy">`
     : `<div class="shot cover c${color}" aria-hidden="true">${esc(app.name)}</div>`;
-  const text = [app.name, app.desc, app.group, app.needs ?? '', app.id].join(' ').toLowerCase();
+  const text = [app.name, app.desc, app.group, app.needs ?? '', app.note ?? '', app.id].join(' ').toLowerCase();
   const action = app.action ?? '실행';
-  return `<article class="card" data-text="${esc(text)}">${picture}<div class="body"><h3>${esc(app.name)}</h3><p>${esc(app.desc)}</p>${app.needs ? `<p class="needs"><b>필요:</b> ${esc(app.needs)}</p>` : ''}<div class="acts"><a class="run" href="${esc(app.url)}" target="_blank" rel="noopener noreferrer" aria-label="${esc(`${app.name} ${action}`)}">${esc(action)}</a>${links}</div></div></article>`;
+  return `<article class="card" data-text="${esc(text)}">${picture}<div class="body"><h3>${esc(app.name)}</h3><p>${esc(app.desc)}</p>${app.needs ? `<p class="needs"><b>필요:</b> ${esc(app.needs)}</p>` : ''}${app.note ? `<p class="needs"><b>${esc(app.note)}</b></p>` : ''}<div class="acts"><a class="run" href="${esc(app.url)}" target="_blank" rel="noopener noreferrer" aria-label="${esc(`${app.name} ${action}`)}">${esc(action)}</a>${links}</div></div></article>`;
 }
 
 export function portalPage(nonce, apps, groups, shots) {

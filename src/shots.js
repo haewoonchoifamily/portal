@@ -11,8 +11,10 @@ import s8 from '../shots/malro-cad.jpg';
 import s9 from '../shots/people-counter.jpg';
 import s10 from '../shots/qr-generator.jpg';
 import s11 from '../shots/sonic-chat.jpg';
+import modeler from '../shots/chat-3d-modeler.jpg';
 
 export const SHOTS = {
+  'chat-3d-modeler': modeler,
   'ai-wrongnote': s0,
   'batch-print': s1,
   'booth-raffle': s2,
