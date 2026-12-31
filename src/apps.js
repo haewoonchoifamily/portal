@@ -25,7 +25,7 @@ export const APPS = [
   { id: 'session-rsvp', name: '비공개 세션 방청 신청', group: '학교·행사', desc: '추계 학술발표대회의 비공개 세션 방청을 신청받습니다.', url: cf('session-rsvp') },
   { id: 'iwjc2027-speakers', name: 'IWJC 2027 연사 추천', group: '학교·행사', desc: 'IWJC-Korea 2027 기조연사와 초청연사를 추천받습니다.', needs: '접속 코드', url: cf('iwjc2027-speakers') },
   { id: 'booth-raffle', name: '전시부스 스탬프 투어', group: '학교·행사', desc: '부스의 QR 코드를 모두 찍으면 행운권 추첨에 응모됩니다.', url: cf('booth-raffle') },
-  { id: 'kstar-interview', name: '학생처 전자 면접시스템', group: '학교·행사', desc: 'K-STAR 면접을 여러 심사위원이 함께 채점합니다.', needs: '접속 코드', url: cf('kstar-interview') },
+  { id: 'kstar-interview', name: '학생처 전자 면접시스템', group: '학교·행사', desc: '여러 심사위원이 함께 면접을 채점합니다.', needs: '접속 코드', url: cf('kstar-interview') },
   { id: 'sports-tournament', name: '스포츠 토너먼트', group: '학교·행사', desc: '대진표를 보고 심판이 점수를 입력합니다.', needs: '접속 코드', url: cf('sports-tournament') },
 
   { id: 'ai-wrongnote', name: 'AI 오답노트', group: '교육·도구', desc: '틀린 문제 사진을 올리면 AI가 읽고 오답노트와 복습 퀴즈를 만듭니다.', needs: 'Claude 또는 Gemini API 키', url: cf('ai-wrongnote') },
