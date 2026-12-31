@@ -41,7 +41,7 @@ export const APPS = [
   { id: 'gps-tracker', name: 'USB GPS 지도', group: '게임·취미', desc: 'USB GPS 수신기의 위치와 이동 경로를 지도에 표시합니다.', needs: 'USB GPS 수신기', url: cf('gps-tracker'), more: [['코드', repo('GPS-tracker')]] },
 
   { id: 'googletv-remote', name: 'Google TV 리모컨', group: '설치해서 쓰는 앱', desc: '같은 Wi-Fi에 있는 Google TV를 휴대폰으로 조작합니다.', needs: '안드로이드 휴대폰', action: 'APK 내려받기', url: 'https://github.com/haewoonchoifamily/googletv-remote/releases/latest/download/GoogleTVRemote.apk', more: [['설명', repo('googletv-remote')]] },
-  { id: 'realtime-translate', name: 'PPT 실시간 자막', group: '설치해서 쓰는 앱', desc: '발표하는 말을 PPT 위에 실시간 자막과 번역으로 띄웁니다.', needs: 'Windows PC', action: '코드 열기', url: repo('realtime-translate') },
+  { id: 'realtime-translate', name: 'PPT 실시간 자막', group: '설치해서 쓰는 앱', desc: '발표하는 말을 PPT 위에 실시간 자막과 번역으로 띄웁니다.', needs: 'Windows PC', action: '실행파일 내려받기', url: 'https://github.com/haewoonchoifamily/realtime-translate/releases/latest/download/PptSubtitleSetup.exe', more: [['코드', repo('realtime-translate')]] },
   { id: 'grader', name: '시험 자동 채점기', group: '설치해서 쓰는 앱', desc: '정답지와 답안지를 읽어 자동으로 채점합니다.', needs: 'Python, Anthropic API 키', action: '설명 열기', url: repo('grader') },
   { id: 'matlab-hivac', name: '진공 브레이징 열변형 예측', group: '설치해서 쓰는 앱', desc: '도면이나 STEP 파일에서 형상을 읽어 온도에 따른 변형을 예측합니다.', needs: 'MATLAB', action: '설명 열기', url: repo('Matlab-HIVAC') },
   { id: 'autonomouscar', name: 'AutoCar III 자율주행', group: '설치해서 쓰는 앱', desc: '카메라와 센서로 트랙을 스스로 달리게 하는 코드입니다.', needs: 'AutoCar III', action: '설명 열기', url: repo('autonomouscar') },
