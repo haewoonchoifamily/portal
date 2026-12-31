@@ -1,4 +1,5 @@
 import { MIN_PASSWORD } from './access.js';
+import { MAKE_GROUP, MAX_GROUP } from './groups.js';
 
 const esc = (s) => String(s).replace(/[&<>"']/g, (c) => `&#${c.charCodeAt(0)};`);
 
@@ -43,6 +44,8 @@ label{display:block;margin:16px 0 6px;font-weight:600}
 .door .go{width:100%;margin-top:16px}
 .adder{display:flex;flex-wrap:wrap;gap:10px;max-width:760px}
 .adder input{flex:1 1 280px;width:auto}
+.adder select{flex:0 1 240px;min-height:48px;padding:0 12px;border:0;border-radius:8px;background:var(--panel);color:var(--ink);font:inherit}
+.own .fresh{margin-top:8px}
 .say{margin:14px 0 0;font-weight:600}
 .own{border:1px solid var(--line);border-radius:12px;background:var(--panel);padding:14px 18px;margin-bottom:12px}
 .own .addr{margin:0;color:var(--soft);font-size:14px}
@@ -68,14 +71,22 @@ export const expiredPage = (nonce) => door(nonce, '쓸 수 없는 링크', `<sec
 
 export const setupPage = (nonce, token, error) => door(nonce, '비밀번호 정하기', `<form method="post" action="/setup"><h1>비밀번호 정하기</h1><p>포털에 앱을 추가할 때 쓸 비밀번호입니다. ${MIN_PASSWORD}자 이상으로 정해 주세요.</p><input type="hidden" name="token" value="${esc(token)}"><input type="text" name="username" value="portal" autocomplete="username" hidden><label for="password">새 비밀번호</label><input id="password" name="password" type="password" autocomplete="new-password" minlength="${MIN_PASSWORD}" maxlength="200" required autofocus><label for="again">한 번 더</label><input id="again" name="again" type="password" autocomplete="new-password" minlength="${MIN_PASSWORD}" maxlength="200" required>${alert(error)}<button class="go">저장하고 로그인</button></form>`);
 
-export function adminPage(nonce, own, groups, { message = '', url = '', askName = false, open = '' } = {}) {
+/** 묶음 고르기. '새 묶음 만들기'를 고르면 이름 칸이 나타난다. */
+function groupPicker(id, groups, chosen, typed = '') {
+  const making = chosen === MAKE_GROUP;
+  const option = (value, label) => `<option value="${esc(value)}"${value === chosen ? ' selected' : ''}>${esc(label)}</option>`;
+  return `<select id="${id}" name="group">${groups.map((g) => option(g, g)).join('')}${option(MAKE_GROUP, '+ 새 묶음 만들기')}</select><input class="fresh" name="newGroup" value="${esc(typed)}" aria-label="새 묶음 이름" placeholder="새 묶음 이름" autocomplete="off" maxlength="${MAX_GROUP}"${making ? ' required' : ' hidden'}>`;
+}
+
+export function adminPage(nonce, own, groups, { message = '', url = '', name = '', askName = false, open = '', group = groups[0], newGroup = '' } = {}) {
   const field = (a, key, label, max) => `<label for="${key}-${a.id}">${label}</label><input id="${key}-${a.id}" name="${key}" value="${esc(a[key] ?? '')}" maxlength="${max}"${key === 'name' ? ' required' : ''}>`;
-  const items = own.map((a) => `<article class="own"><h3>${esc(a.name)}</h3><p class="addr">${esc(a.url)}</p><details${a.id === open ? ' open' : ''}><summary>고치기</summary><form method="post" action="/admin/edit"><input type="hidden" name="id" value="${a.id}">${field(a, 'name', '이름', 60)}${field(a, 'desc', '설명', 140)}${field(a, 'needs', '필요한 것 (예: 로그인)', 60)}<label for="group-${a.id}">묶음</label><select id="group-${a.id}" name="group">${groups.map((g) => `<option${g === a.group ? ' selected' : ''}>${esc(g)}</option>`).join('')}</select><button class="go">저장</button></form></details><form class="del" method="post" action="/admin/remove"><input type="hidden" name="id" value="${a.id}"><button class="quiet" aria-label="${esc(a.name)} 삭제">삭제</button></form></article>`).join('');
+  const items = own.map((a) => `<article class="own"><h3>${esc(a.name)}</h3><p class="addr">${esc(a.url)}</p><details${a.id === open ? ' open' : ''}><summary>고치기</summary><form method="post" action="/admin/edit"><input type="hidden" name="id" value="${a.id}">${field(a, 'name', '이름', 60)}${field(a, 'desc', '설명', 140)}${field(a, 'needs', '필요한 것 (예: 로그인)', 60)}<label for="group-${a.id}">묶음</label>${groupPicker(`group-${a.id}`, groups, a.group)}<button class="go">저장</button></form></details><form class="del" method="post" action="/admin/remove"><input type="hidden" name="id" value="${a.id}"><button class="quiet" aria-label="${esc(a.name)} 삭제">삭제</button></form></article>`).join('');
   return page(nonce, '앱 추가', `<header><div class="in"><div class="top"><h1>앱 추가</h1><form method="post" action="/logout"><button class="quiet">로그아웃</button></form></div>
-<form method="post" action="/admin/add"><label for="url">웹주소</label><div class="adder"><input id="url" name="url" value="${esc(url)}" placeholder="https://" inputmode="url" autocapitalize="none" autocomplete="off" maxlength="1000" required${askName ? '' : ' autofocus'}>${askName ? '<input name="name" aria-label="앱 이름" placeholder="앱 이름" maxlength="60" required autofocus>' : ''}<button class="go">추가</button></div></form>${message ? `<p class="say" role="status">${esc(message)}</p>` : ''}
+<form method="post" action="/admin/add"><label for="url">웹주소</label><div class="adder"><input id="url" name="url" value="${esc(url)}" placeholder="https://" inputmode="url" autocapitalize="none" autocomplete="off" maxlength="1000" required${askName ? '' : ' autofocus'}>${askName ? `<input name="name" value="${esc(name)}" aria-label="앱 이름" placeholder="앱 이름" maxlength="60" required autofocus>` : ''}</div><label for="group">묶음</label><div class="adder">${groupPicker('group', groups, group, newGroup)}<button class="go">추가</button></div></form>${message ? `<p class="say" role="status">${esc(message)}</p>` : ''}
 <p>이름과 설명은 자동으로 읽어 옵니다. 추가하면 누구나 포털에서 이 주소를 볼 수 있습니다.</p>${back}</div></header>
 <main class="in"><h2>추가한 앱<span>${own.length}</span></h2>${items || '<p class="none">아직 추가한 앱이 없습니다. 위에 웹주소를 넣어 보세요.</p>'}</main>
-<script nonce="${nonce}">for(const f of document.querySelectorAll('.del'))f.addEventListener('submit',e=>{if(!confirm('포털에서 이 앱을 뺄까요?'))e.preventDefault()})</script>`);
+<script nonce="${nonce}">for(const f of document.querySelectorAll('.del'))f.addEventListener('submit',e=>{if(!confirm('포털에서 이 앱을 뺄까요?'))e.preventDefault()})
+for(const s of document.querySelectorAll('select[name=group]')){const i=s.nextElementSibling,show=()=>{i.required=s.value==='${MAKE_GROUP}';i.hidden=!i.required};s.addEventListener('change',()=>{show();if(!i.hidden)i.focus()});show()}</script>`);
 }
 
 const COVERS = ['#9ed8f5', '#ffd0a8', '#bfe3cf', '#f6e08f', '#d3d9f7', '#f5c6cf'];

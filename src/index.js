@@ -1,11 +1,12 @@
 import { clearCookie, MIN_PASSWORD, randomHex, sessionCookie, signedIn } from './access.js';
-import { APPS, GROUPS, NEW_GROUP } from './apps.js';
+import { APPS } from './apps.js';
+import { groupsOf, pickGroup } from './groups.js';
 import { adminPage, closedPage, expiredPage, loginPage, portalPage, setupPage } from './pages.js';
 import { SHOTS } from './shots.js';
 import { cleanUrl, readSite } from './site.js';
 export { Store } from './store.js';
 
-const ALL_GROUPS = [NEW_GROUP, ...GROUPS];
+const BAD_GROUP = '묶음을 고르거나, 새 묶음의 이름을 적어 주세요. ‘전체’라는 이름은 쓸 수 없습니다.';
 const SAFE = {
   'Referrer-Policy': 'same-origin',
   'Strict-Transport-Security': 'max-age=31536000',
@@ -36,14 +37,14 @@ async function get(request, url, store) {
   if (url.pathname === '/') {
     // 저장소에 문제가 있어도 기본 앱은 보여 준다.
     const [own, isAdmin] = await Promise.all([store.apps(), admin()]).catch((e) => { console.error(e); return [[], false]; });
-    return html((n) => portalPage(n, [...own, ...APPS], ALL_GROUPS, SHOTS, isAdmin));
+    return html((n) => portalPage(n, [...own, ...APPS], groupsOf(own), SHOTS, isAdmin));
   }
   if (url.pathname === '/admin') {
     if (!(await store.sessionKey())) return html(closedPage);
     if (!(await admin())) return html((n) => loginPage(n));
     const own = await store.apps();
     const added = own.find((a) => a.id === url.searchParams.get('added'));
-    return html((n) => adminPage(n, own, ALL_GROUPS, added ? { message: `‘${added.name}’ 앱을 포털에 추가했습니다.`, open: added.id } : {}));
+    return html((n) => adminPage(n, own, groupsOf(own), added ? { message: `‘${added.name}’ 앱을 ‘${added.group}’ 묶음에 추가했습니다.`, open: added.id } : {}));
   }
   if (url.pathname === '/setup') {
     const token = url.searchParams.get('token') ?? '';
@@ -82,24 +83,29 @@ async function post(request, url, store, env) {
   if (!(await signedIn(request.headers.get('Cookie'), await store.sessionKey()))) return go('/admin');
 
   if (url.pathname === '/admin/add') {
-    const again = async (message, more = {}) => { const own = await store.apps(); return html((n) => adminPage(n, own, ALL_GROUPS, { message, url: text('url', 1000), ...more }), { status: 400 }); };
+    const again = async (message, more = {}) => { const own = await store.apps(); return html((n) => adminPage(n, own, groupsOf(own), { message, url: text('url', 1000), name: text('name', 60), askName: Boolean(text('name', 60)), group: text('group', 40), newGroup: text('newGroup', 40), ...more }), { status: 400 }); };
     const address = cleanUrl(text('url', 1001));
     if (!address) return again('웹주소가 맞는지 확인해 주세요. https로 시작하는 주소만 쓸 수 있습니다.');
-    const known = [...APPS, ...(await store.apps())].find((a) => bare(a.url) === bare(address));
+    const own = await store.apps();
+    const group = pickGroup(text('group', 40), text('newGroup', 40), groupsOf(own));
+    if (!group) return again(BAD_GROUP);
+    const known = [...APPS, ...own].find((a) => bare(a.url) === bare(address));
     if (known) return again(`이미 포털에 있는 앱입니다: ${known.name}`);
     const typed = text('name', 60).trim();
     const site = await readSite(address);
     const name = typed || site.name;
     if (!name) return again('이 주소에서 이름을 읽지 못했습니다. 주소가 맞으면 앱 이름을 적고 다시 추가해 주세요.', { askName: true });
-    const app = { id: `u-${randomHex(6)}`, name, desc: site.desc, needs: '', group: NEW_GROUP, url: address };
+    const app = { id: `u-${randomHex(6)}`, name, desc: site.desc, needs: '', group, url: address };
     const result = await store.add(app);
     if (result !== 'ok') return again(result === 'full' ? '더 추가할 수 없습니다. 쓰지 않는 앱을 먼저 삭제해 주세요.' : '이미 포털에 있는 앱입니다.');
     return go(`/admin?added=${app.id}`);
   }
   if (url.pathname === '/admin/edit') {
     const name = text('name', 60).trim();
-    const group = text('group', 40);
-    if (name && ALL_GROUPS.includes(group)) await store.edit(text('id', 40), { name, desc: text('desc', 140).trim(), needs: text('needs', 60).trim(), group });
+    const own = await store.apps();
+    const group = pickGroup(text('group', 40), text('newGroup', 40), groupsOf(own));
+    if (!group) return html((n) => adminPage(n, own, groupsOf(own), { message: BAD_GROUP, open: text('id', 40) }), { status: 400 });
+    if (name) await store.edit(text('id', 40), { name, desc: text('desc', 140).trim(), needs: text('needs', 60).trim(), group });
     return go('/admin');
   }
   if (url.pathname === '/admin/remove') {
