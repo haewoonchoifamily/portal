@@ -20,13 +20,13 @@ export const APPS = [
   { id: 'malro-cad', name: '말로 CAD', group: '설계·공학', desc: '설명한 대로 치수가 들어간 2D 도면을 그립니다. DXF, DWG, PDF도 엽니다.', needs: 'Anthropic API 키', url: cf('malro-cad'), more: [['claude.ai 버전', claude('UbU1vtxRtp12hd7FMq8kV5')]] },
   { id: 'hydraulics', name: '유공압 가상 실습실', group: '설계·공학', desc: '유압, 공압, 전기 회로를 조립하고 돌려 봅니다. 한국어, 영어, 우즈베크어를 지원합니다.', url: pages('hydraulics'), more: [['코드', repo('hydraulics')]] },
 
-  { id: 'advisor-meeting', name: '지도교수 면담신청', group: '학교·행사', desc: '학생이 빈 시간을 골라 면담을 신청하고 교수가 승인합니다.', needs: '로그인', url: cf('advisor-meeting'), more: [['코드', repo('meeting_schedule')]] },
-  { id: 'dgpm-winter-seminar', name: '동계세미나', group: '학교·행사', desc: '2027 대경교수선교회 동계세미나 안내와 참가 신청입니다.', url: cf('dgpm-winter-seminar') },
+  { id: 'advisor-meeting', name: '양방향 면담신청', group: '학교·행사', desc: '학생이 빈 시간을 골라 면담을 신청하고 교수가 승인합니다.', needs: '로그인', url: cf('advisor-meeting'), more: [['코드', repo('meeting_schedule')]] },
+  { id: 'dgpm-winter-seminar', name: '동계세미나 안내', group: '학교·행사', desc: '2027 대경교수선교회 동계세미나 안내와 참가 신청입니다.', url: cf('dgpm-winter-seminar') },
   { id: 'session-rsvp', name: '비공개 세션 방청 신청', group: '학교·행사', desc: '추계 학술발표대회의 비공개 세션 방청을 신청받습니다.', url: cf('session-rsvp') },
   { id: 'iwjc2027-speakers', name: 'IWJC 2027 연사 추천', group: '학교·행사', desc: 'IWJC-Korea 2027 기조연사와 초청연사를 추천받습니다.', needs: '접속 코드', url: cf('iwjc2027-speakers') },
   { id: 'booth-raffle', name: '전시부스 스탬프 투어', group: '학교·행사', desc: '부스의 QR 코드를 모두 찍으면 행운권 추첨에 응모됩니다.', url: cf('booth-raffle') },
-  { id: 'kstar-interview', name: 'K-STAR 면접 채점', group: '학교·행사', desc: 'K-STAR 면접을 여러 심사위원이 함께 채점합니다.', needs: '접속 코드', url: cf('kstar-interview') },
-  { id: 'sports-tournament', name: '체육대회 토너먼트 본부', group: '학교·행사', desc: '대진표를 보고 심판이 점수를 입력합니다.', needs: '접속 코드', url: cf('sports-tournament') },
+  { id: 'kstar-interview', name: '학생처 전자 면접시스템', group: '학교·행사', desc: 'K-STAR 면접을 여러 심사위원이 함께 채점합니다.', needs: '접속 코드', url: cf('kstar-interview') },
+  { id: 'sports-tournament', name: '스포츠 토너먼트', group: '학교·행사', desc: '대진표를 보고 심판이 점수를 입력합니다.', needs: '접속 코드', url: cf('sports-tournament') },
 
   { id: 'ai-wrongnote', name: 'AI 오답노트', group: '교육·도구', desc: '틀린 문제 사진을 올리면 AI가 읽고 오답노트와 복습 퀴즈를 만듭니다.', needs: 'Claude 또는 Gemini API 키', url: cf('ai-wrongnote') },
   { id: 'qr-generator', name: 'QR 코드 생성기', group: '교육·도구', desc: '주소를 QR 코드로 바꾸고 퀴즈 타이머와 함께 띄웁니다.', url: cf('qr-generator') },
